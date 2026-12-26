@@ -1,20 +1,14 @@
-// Hamster vs. Croissant: Wordless Rescue — writes our original
-// 1024x1024 illustration (scene.jpg) to /output/entry.png.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = dirname(fileURLToPath(import.meta.url));
-const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-const MAX_BYTES = 1048576;
+const HERE = fileURLToPath(new URL(".", import.meta.url));
+const DEST = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
-const img = readFileSync(join(ROOT, "scene.jpg"));
-if (img.length === 0 || img.length > MAX_BYTES) {
-  throw new Error("image size out of range: " + img.length + " bytes");
-}
-if (img[0] !== 0xff || img[1] !== 0xd8) {
-  throw new Error("expected valid JPEG header");
-}
+const pic = readFileSync(join(HERE, "scene.jpg"));
+const tooBig = pic.length > 1048576 || pic.length === 0;
+const badMagic = pic[0] !== 0xff || pic[1] !== 0xd8;
+if (tooBig || badMagic) throw new Error("scene.jpg is not a usable JPEG");
 
-mkdirSync(OUTPUT_DIR, { recursive: true });
-writeFileSync(join(OUTPUT_DIR, "entry.png"), img);
+mkdirSync(DEST, { recursive: true });
+writeFileSync(join(DEST, "entry.png"), pic);
