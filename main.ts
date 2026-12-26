@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-const MAX_BYTES = 1_048_576;
+const MAX_BYTES = 1048576;
 
 const img = readFileSync(join(ROOT, 'scene.jpg'));
 if (img.length === 0 || img.length > MAX_BYTES) {
